@@ -177,7 +177,8 @@ class PerfectCmsImageDataExtension extends Extension
      */
     public function PerfectCMSImageLinkNonRetina(string $name): string
     {
-        return $this->PerfectCMSImageLink($name);
+        // useRetina MUST be false here, PerfectCMSImageLink defaults to true.
+        return $this->PerfectCMSImageLink($name, false, false);
     }
 
     /**
@@ -187,7 +188,7 @@ class PerfectCmsImageDataExtension extends Extension
      */
     public function PerfectCMSImageLinkRetina(string $name): string
     {
-        return $this->PerfectCMSImageLink($name, true);
+        return $this->PerfectCMSImageLink($name, true, false);
     }
 
     /**

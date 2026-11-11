@@ -4,6 +4,7 @@ Name: perfect_cms_images
 SilverStripe\Assets\Image:
   extensions:
     - Sunnysideup\PerfectCmsImages\Model\File\PerfectCmsImageDataExtension
+    - Sunnysideup\PerfectCmsImages\Model\File\ImageMinDimensionsExtension
 
 SilverStripe\Assets\File:
   file_types:
@@ -24,6 +25,8 @@ SilverStripe\Assets\File:
     webp: SilverStripe\Assets\Image
 
 SilverStripe\Assets\Storage\DBFile:
+  extensions:
+    - Sunnysideup\PerfectCmsImages\Model\File\ImageMinDimensionsExtension
   supported_images:
     - image/svg
     - image/svg+xml

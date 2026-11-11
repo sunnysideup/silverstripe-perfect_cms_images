@@ -127,18 +127,22 @@ EOT;
 
         $rightTitle = '<span>';
 
-        if ('flexible' === $actualWidthDescription) {
+        if (self::is_scale_min($name) && 0 !== $widthRecommendation && 0 !== $heightRecommendation) {
+            $rightTitle .= "Image will be scaled (not cropped) to be <strong>at least {$actualWidthDescription}</strong> wide and <strong>at least {$actualHeightDescription}</strong> tall.";
+        } elseif ('flexible' === $actualWidthDescription) {
             $rightTitle .= 'Image width is flexible';
         } else {
             $rightTitle .= "Image should to be <strong>{$actualWidthDescription}</strong> wide";
         }
 
-        $rightTitle .= ' and ';
+        if (! (self::is_scale_min($name) && 0 !== $widthRecommendation && 0 !== $heightRecommendation)) {
+            $rightTitle .= ' and ';
 
-        if ('flexible' === $actualHeightDescription) {
-            $rightTitle .= 'height is flexible.';
-        } else {
-            $rightTitle .= " <strong>{$actualHeightDescription}</strong> tall.";
+            if ('flexible' === $actualHeightDescription) {
+                $rightTitle .= 'height is flexible.';
+            } else {
+                $rightTitle .= " <strong>{$actualHeightDescription}</strong> tall.";
+            }
         }
 
         $rightTitle .= '<br />';
@@ -185,6 +189,16 @@ EOT;
     public static function is_pad(string $name): bool
     {
         return self::get_one_value_for_image($name, 'pad', false);
+    }
+
+    /**
+     * If true, width and height are treated as minimums:
+     * the image is scaled proportionally (up or down) so that BOTH sides are
+     * at least the width and height specified. Nothing is cropped.
+     */
+    public static function is_scale_min(string $name): bool
+    {
+        return (bool) self::get_one_value_for_image($name, 'scale_min', false);
     }
 
     /**
@@ -365,6 +379,7 @@ EOT;
         // *     - use_retina: true
         // *     - padding_bg_colour: '#dddddd'
         // *     - crop: true
+        // *     - scale_min: true
         // *     - move_to_right_folder: true
         // *     - loading_style: 'eager'
         // *     - used_by:
