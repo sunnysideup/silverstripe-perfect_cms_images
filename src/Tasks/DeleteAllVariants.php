@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Sunnysideup\PerfectCmsImages\Tasks;
 
+use FilesystemIterator;
 use Override;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use SilverStripe\Control\Director;
 use SilverStripe\Dev\BuildTask;
 use SilverStripe\PolyExecution\PolyOutput;
@@ -32,24 +35,53 @@ class DeleteAllVariants extends BuildTask
 
     protected function execute(InputInterface $input, PolyOutput $output): int
     {
-        Director::baseFolder();
-        $shouldRemove = (bool) $input->getOption('go');
-        $rm = '-exec rm {} \;';
-        $find = "find . -regextype posix-extended -regex '.*__(Fit|Fill|ResizedImage|Scale|Resampled).*\\.(jpg|webp|png|JPG|jpeg)' ";
-        $commandOutput = [];
-        $retval = 0;
+        $go = (bool) $input->getOption('go');
+        if ($go && ! Director::is_cli()) {
+            $output->writeln('This task can only be run on the command line.');
 
-        if ($shouldRemove) {
-            exec($find . ' ' . $rm, $commandOutput, $retval);
-        } else {
-            exec($find, $commandOutput, $retval);
+            return Command::FAILURE;
         }
 
-        foreach ($commandOutput as $message) {
-            $output->writeln($message);
+        $base = defined('ASSETS_PATH') ? ASSETS_PATH : Director::baseFolder() . '/public/assets';
+        $base = realpath($base);
+        if (! $base || ! is_dir($base)) {
+            $output->writeln('Could not find the assets folder.');
+
+            return Command::FAILURE;
         }
 
-        $output->writeln('Returned with status ' . $retval);
+        $pattern = '/__(Fit|Fill|ResizedImage|Scale|Resampled).*\.(jpg|webp|png|jpeg)$/i';
+        $count = 0;
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS)
+        );
+        foreach ($iterator as $fileInfo) {
+            if (! $fileInfo->isFile() || $fileInfo->isLink()) {
+                continue;
+            }
+
+            $path = $fileInfo->getPathname();
+            if (! preg_match($pattern, $path)) {
+                continue;
+            }
+
+            // never leave the assets folder.
+            $real = realpath($path);
+            if (! $real || strpos($real, $base . DIRECTORY_SEPARATOR) !== 0) {
+                continue;
+            }
+
+            ++$count;
+            if ($go) {
+                $output->writeln(@unlink($real) ? 'Deleted ' . $real : 'Could not delete ' . $real);
+            } else {
+                $output->writeln($real);
+            }
+        }
+
+        $output->writeln($go
+            ? sprintf('Deleted %d variants.', $count)
+            : sprintf('Found %d variants. Add --go to delete them.', $count));
 
         return Command::SUCCESS;
     }

@@ -13,6 +13,7 @@ use SilverStripe\Core\Convert;
 
 /**
  * Class \Sunnysideup\PerfectCmsImages\Control\PlaceHolderImageCreator
+ *
  */
 class PlaceHolderImageCreator extends Controller
 {
@@ -41,6 +42,8 @@ class PlaceHolderImageCreator extends Controller
             '?' . $actions;
     }
 
+    private const MAX_DIMENSION = 4000;
+
     private static $url_segment = 'placeholderimagecreator';
 
     private static array $allowed_actions = [
@@ -59,6 +62,10 @@ class PlaceHolderImageCreator extends Controller
 
         if ($width < 1 || $height < 1) {
             return $this->plainTextResponse('Width/height must be >= 1.', 400);
+        }
+
+        if ($width > self::MAX_DIMENSION || $height > self::MAX_DIMENSION) {
+            return $this->plainTextResponse('Width/height must be <= ' . self::MAX_DIMENSION . '.', 400);
         }
 
         if (! extension_loaded('gd')) {

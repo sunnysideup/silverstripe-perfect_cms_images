@@ -72,6 +72,7 @@ class ImageManipulations
 
             $useCrop = PerfectCMSImages::is_crop($name);
             $usePad = PerfectCMSImages::is_pad($name);
+            $useScaleMin = PerfectCMSImages::is_scale_min($name);
 
             $multiplier = PerfectCMSImages::get_multiplier($useRetina);
             $perfectWidth *= $multiplier;
@@ -91,6 +92,17 @@ class ImageManipulations
                 //if the height or the width are already perfect then we can not do anything about it.
                 if ($myWidth === $perfectWidth && $myHeight === $perfectHeight) {
                     $link = $image->getURL();
+                } elseif ($useScaleMin) {
+                    // both sides at least as big as required, nothing is cropped.
+                    $instruction = self::get_scale_min_instruction(
+                        (int) $myWidth,
+                        (int) $myHeight,
+                        $perfectWidth,
+                        $perfectHeight
+                    );
+                    $link = $instruction
+                        ? $image->getImageLinkCachedIfExists($instruction[0], $instruction[1])
+                        : $image->getURL();
                 } elseif ($usePad && ($myWidth < $perfectWidth || $myHeight < $perfectHeight)) {
                     $link = $image->getImageLinkCachedIfExists(
                         'Pad',
@@ -150,6 +162,27 @@ class ImageManipulations
         }
 
         return self::$imageLinkCache[$cacheKey];
+    }
+
+    /**
+     * Works out how to scale an image proportionally so that BOTH sides are
+     * at least the minimum width and height. Nothing is cropped.
+     * Scales up and down.
+     *
+     * @return null|array [method, size] - e.g. ['ScaleWidth', 500] - or null if no scaling can be worked out
+     */
+    public static function get_scale_min_instruction(int $width, int $height, int $minWidth, int $minHeight): ?array
+    {
+        if ($width <= 0 || $height <= 0 || $minWidth <= 0 || $minHeight <= 0) {
+            return null;
+        }
+
+        // The larger ratio wins, so both sides end up >= their minimum.
+        // ScaleWidth / ScaleHeight both upscale and downscale
+        // (unlike ScaleMaxWidth / ScaleMaxHeight, which never upscale).
+        return ($minWidth / $width) >= ($minHeight / $height)
+            ? ['ScaleWidth', $minWidth]
+            : ['ScaleHeight', $minHeight];
     }
 
     /**
