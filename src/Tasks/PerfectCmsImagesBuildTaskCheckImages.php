@@ -120,7 +120,7 @@ class PerfectCmsImagesBuildTaskCheckImages extends BuildTask
                 ),
                 new InputOption(
                     'fieldname',
-                    null,
+                    'F',
                     InputOption::VALUE_REQUIRED,
                     'Image relationship field name'
                 ),
@@ -132,7 +132,7 @@ class PerfectCmsImagesBuildTaskCheckImages extends BuildTask
                 ),
                 new InputOption(
                     'height',
-                    null,
+                    'H',
                     InputOption::VALUE_REQUIRED,
                     'Expected height in pixels'
                 ),
