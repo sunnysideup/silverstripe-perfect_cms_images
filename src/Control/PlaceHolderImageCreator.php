@@ -42,7 +42,7 @@ class PlaceHolderImageCreator extends Controller
             '?' . $actions;
     }
 
-    private const MAX_DIMENSION = 4000;
+    private const int MAX_DIMENSION = 4000;
 
     private static $url_segment = 'placeholderimagecreator';
 

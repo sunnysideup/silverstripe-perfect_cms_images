@@ -67,7 +67,7 @@ class DeleteAllVariants extends BuildTask
 
             // never leave the assets folder.
             $real = realpath($path);
-            if (! $real || strpos($real, $base . DIRECTORY_SEPARATOR) !== 0) {
+            if (! $real || !str_starts_with($real, $base . DIRECTORY_SEPARATOR)) {
                 continue;
             }
 
