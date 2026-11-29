@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\PerfectCmsImages\Model\File;
 
+use SilverStripe\Assets\ImageManipulation;
 use SilverStripe\Model\ArrayData;
 use Exception;
 use Psr\SimpleCache\CacheInterface;
@@ -65,7 +66,7 @@ class PerfectCmsImageDataExtension extends Extension
     public function PerfectCMSImageTag(string $name, ?bool $inline = false, ?string $alt = '', ?string $attributes = ''): string
     {
         $tagCache = Injector::inst()->get(TagCache::class);
-        $cacheKey = $tagCache->getPerfectCMSImagesTagCacheKey($this->owner, $name . $inline . $alt . $attributes);
+        $cacheKey = $tagCache->getPerfectCMSImagesTagCacheKey($this->getOwner(), $name . $inline . $alt . $attributes);
         $cache = $tagCache->getPerfectCMSImagesTagCache();
         if ($cacheKey && $cache->has($cacheKey)) {
             return $cache->get($cacheKey);
@@ -149,6 +150,7 @@ class PerfectCmsImageDataExtension extends Extension
     {
         return $this->getPerfectCMSImageAbsoluteLink($link);
     }
+
     public function getPerfectCMSImageAbsoluteLink(string $link): string
     {
         return Director::absoluteURL($link);
@@ -174,7 +176,6 @@ class PerfectCmsImageDataExtension extends Extension
                 $allOk = true;
             }
         }
-
         if ($allOk) {
             // $backEndString = Image::get_backend();
             // $backend = Injector::inst()->get($backEndString);
@@ -182,9 +183,10 @@ class PerfectCmsImageDataExtension extends Extension
             if (! $link || $link === '0' || $link === '') {
                 $link = $image->Link();
             }
-
             return ImageManipulations::add_fake_parts($image, $link);
-        } elseif (Director::isDev()) {
+        }
+
+        if (Director::isDev()) {
             // no image -> provide placeholder if in DEV MODE only!!!
             return ImageManipulations::get_placeholder_image_tag($name);
         }
@@ -241,7 +243,7 @@ class PerfectCmsImageDataExtension extends Extension
             // generic file icon. Loading the SVG via <img src> restores a real preview
             // AND is safe: browsers do not execute scripts in img-embedded SVGs, so this
             // avoids the stored-XSS risk of inlining raw SVG contents.
-            $height = (int) Config::inst()->get('SilverStripe\\Assets\\ImageManipulation', 'cms_thumbnail_height');
+            $height = (int) Config::inst()->get(ImageManipulation::class, 'cms_thumbnail_height');
 
             return DBField::create_field(
                 'HTMLFragment',
@@ -358,17 +360,16 @@ class PerfectCmsImageDataExtension extends Extension
         $store = Injector::inst()->get(AssetStore::class);
         if ($store->exists($image->getFilename(), $image->getHash(), $variant)) {
             return $store->getAsURL($image->getFilename(), $image->getHash(), $variant, false);
-        } else {
-            try {
-                $resizeImage = $image->$method(
-                    ...$args
-                );
-                if ($resizeImage) {
-                    return $resizeImage->Link();
-                }
-            } catch (Exception) {
-                return $image->Link();
+        }
+        try {
+            $resizeImage = $image->$method(
+                ...$args
+            );
+            if ($resizeImage) {
+                return $resizeImage->Link();
             }
+        } catch (Exception) {
+            return $image->Link();
         }
 
         return '';
