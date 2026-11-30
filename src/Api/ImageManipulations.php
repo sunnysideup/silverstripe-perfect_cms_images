@@ -239,9 +239,8 @@ class ImageManipulations
 
         // first convert to hash extension
         if (class_exists('HashPathExtension')) {
-            /** @var null|Controller $curr */
             $curr = Controller::curr();
-            if ($curr && $curr->hasMethod('HashPath')) {
+            if ($curr instanceof Controller && $curr->hasMethod('HashPath')) {
                 $link = $curr->HashPath($link, false);
             }
         }

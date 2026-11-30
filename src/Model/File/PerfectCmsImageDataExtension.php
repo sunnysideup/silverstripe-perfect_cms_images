@@ -142,7 +142,6 @@ class PerfectCmsImageDataExtension extends Extension
 
     /**
      * Absolute Link for PerfectCMSImages name.
-     * @param string $link
      *
      * @return string (link)
      */
