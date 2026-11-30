@@ -30,9 +30,10 @@
   ],
   "require": {
     "silverstripe/recipe-cms": "^6.0",
-    "sunnysideup/resize-all-images": "dev-main"
+    "sunnysideup/resize-all-images": "dev-main",
+    "silverstripe/framework": "^6.3.10"
   },
-  "suggests": {
+  "suggest": {
     "heyday/silverstripe-hashpath": "not sure if this is still useful."
   },
   "autoload": {
