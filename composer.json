@@ -33,7 +33,7 @@
     "sunnysideup/resize-all-images": "dev-main",
     "silverstripe/framework": "^6.3.10"
   },
-  "suggests": {
+  "suggest": {
     "heyday/silverstripe-hashpath": "not sure if this is still useful."
   },
   "autoload": {
